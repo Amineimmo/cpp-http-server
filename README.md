@@ -5,8 +5,8 @@ A lightweight HTTP/1.1 server built from scratch in C++20 using Linux POSIX sock
 
 Level 1 — Core Requirements: Functional HTTP Server
 
-* [ ]	Create TCP sockets using POSIX sockets
-* [ ]	Bind to an IP address and port
+* [done]	Create TCP sockets using POSIX sockets
+* [done]	Bind to an IP address and port
 * [ ]	Listen for incoming connections
 * [ ]	Accept client connections
 * [ ]	Parse HTTP/1.1 requests

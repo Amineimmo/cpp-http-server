@@ -1,20 +1,21 @@
 #include "../include/server.hpp"
+#include <iostream>
+#include <string>
 
-
-Server::Server(std::string adress,unsigned short prt){
+Server::Server(std::string adress,unsigned short port){
     _adress = adress;
-    port = prt;
+    _port = port;
 }
 void Server::start(){
       listenSocket_ = ::socket(AF_INET,SOCK_STREAM,0);
     if(listenSocket_ < -1){
-        std::cerr<<"Error creating a socket ! "<< perror() << std::endl;
+        perror("socket");
         return;
     }
         sockaddr_in service{};
-        service?sin_family = AF_INET;
-        service.sin_port = htons(port);
-        if (inet_pton(AF_INET, address_.c_str(), &service.sin_addr) != 1) {
+        service.sin_family = AF_INET;
+        service.sin_port = htons(_port);
+        if (inet_pton(AF_INET, _adress.c_str(), &service.sin_addr) != 1) {
         std::cerr << "Invalid IPv4 address\n";
         return;
     }
@@ -34,9 +35,10 @@ void Server::run(){
         std::cout<<"Server ON!"<<std::endl;
         int clientsocket = accept(listenSocket_,NULL,NULL);
         if(clientsocket < 0 ){
-            std::cout << "failed to accept " << perror() << std::endl;
+            perror("failed to accept");
         }else{
             std::cout << "Client connected ! " << std::endl;
         }
+        close(clientsocket);
     }
 }
