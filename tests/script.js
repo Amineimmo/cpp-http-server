@@ -1,0 +1,22 @@
+let msg_area = document.getElementById("message");
+const btn = document.getElementById("send-button");
+
+btn.addEventListener("click" , async (event) => {
+    event.preventDefault();
+
+    const txt = msg_area.value;
+    try{
+        const response = await fetch('http://127.0.0.1:43432',{
+            method: 'POST',
+            body: txt
+        })
+        if(!response.ok){
+            throw new Error('Server Error');
+        }
+         const data = await response.json();
+        console.log('Success:', data);
+    } catch (error) {
+    console.error('Error submitting text:', error);
+  }
+})
+
