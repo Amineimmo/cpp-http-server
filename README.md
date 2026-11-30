@@ -1,4 +1,4 @@
-# TCPsockets-learning
+# HTTP Server from scratch using C++
 C++ HTTP Server — Development Roadmap
 
 A lightweight HTTP/1.1 server built from scratch in C++20 using Linux POSIX sockets, without networking frameworks or third-party HTTP libraries.
