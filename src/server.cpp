@@ -3,9 +3,36 @@
 #include <string>
 #include <cstring>
 #include "../include/HttpRequest.hpp"
-
+#include <fstream>
 
 const size_t MAX_HEADER_SIZE = 8 * 1024; 
+
+
+std::string getIMGbytes(std::string body){
+    std::string actual_image;
+    size_t ctnt_type = body.find("Content-Type: ");
+    size_t eof = body.find("\r\n",ctnt_type);
+    ctnt_type+=14;
+    std::string type_image = body.substr(ctnt_type,eof-ctnt_type);
+    std::transform(type_image.begin(), type_image.end(), type_image.begin(),
+    [](unsigned char c){ return std::tolower(c); });
+    size_t bef_indx;
+    size_t type = type_image.find("png");
+    if(type == std::string::npos){
+        type = type_image.find("jpeg");
+        if(type == std::string::npos){
+            return "";
+        }else{
+             bef_indx = body.find("\xFF\xD8\xFF");
+        }
+    } else {
+        bef_indx = body.find("\x89PNG");
+    }
+    size_t last_indx = body.find("------WebKitFormBoundary",bef_indx);
+    actual_image = body.substr(bef_indx,last_indx-bef_indx);
+    return actual_image;
+}
+
 
 Server::Server(std::string adress,unsigned short port){
     _adress = adress;
@@ -72,7 +99,12 @@ void Server::handleClient(int s){
     size_t bodyStart = pos + 4;
     size_t ln = 0;
     size_t head = raw.find("Content-Length");
-
+    if(head == std::string::npos){
+        head = raw.find("content-length");
+        if(head == std::string::npos){
+            head = raw.find("CONTENT-LENGTH");
+        }
+    }
     if (head != std::string::npos && head < pos) {
         size_t colon = raw.find(':', head);
         size_t eol = raw.find("\r\n", head);
@@ -114,7 +146,13 @@ void Server::handleClient(int s){
         sendError(400, "Bad Request");
         return;
     }
-    std::cout << r.body << std::endl;
+    if(r.method == "POST" && r.path == "/hakimage"){
+        std::string img_data = getIMGbytes(r.body);
+        std::fstream fs;
+        fs.open("received.png", std::ios::out | std::ios::binary | std::ios::trunc);
+        fs.write(img_data.data(), img_data.size());
+        fs.close();
+    }
     HTTPresponse res = handlerequest(r);
     std::string message = toString(res);
     send(s, message.c_str(), message.size(), MSG_NOSIGNAL);
@@ -132,4 +170,5 @@ void Server::run(){
         close(clientsocket);
     }
 }
+
 

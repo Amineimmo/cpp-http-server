@@ -11,7 +11,13 @@
     <h1>testing http here</h1>
     <label for="message" id="message-label">message :</label>
     <textarea id="message" name="message" rows="4" cols="50"></textarea>
-    <button id="send-button">Send</button>
+
+  <form action="/upload" method="POST" enctype="multipart/form-data" id="upload-form">
+  <label for="image-upload">Choose an image:</label>
+  <input type="file" id="image_upload" name="image" accept="image/*" required>
+  <button type="submit">Upload</button>
+  </form>
+<button id="send-button">Send</button>
     <footer>
         <p>Mohamed amine bouhassoune; Doing random stuff to learn </p>
         <p>Contact: <a href="mailto:aminemestro@gmail.com">Email</a></p>

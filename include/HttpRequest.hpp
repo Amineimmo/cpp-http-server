@@ -19,8 +19,10 @@ HTTPresponse handlerequest(const HTTPrequest& req){
 
     if((req.method == "GET" || req.method == "HEAD") && req.path == "/"){
          res.body = "The ressource you want is unavailable now !";
-    } else
-    if(req.method == "POST" && req.path == "/"){
+    } else if(req.method == "POST" && req.path == "/hakimage"){
+        res.body = "Image received";
+    }
+    else if(req.method == "POST" && req.path == "/"){
         res.body = "Message received, connection khdama";
     }
     else{
