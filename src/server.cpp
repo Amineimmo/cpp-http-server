@@ -40,7 +40,8 @@ void Server::handleClient(int s){
     if(bytes_read > 0){
         buffer[bytes_read] = '\0';
         raw.append(buffer,bytes_read);
-        HTTPrequest r = Parsingreq(raw);
+        HTTPrequest r;
+        Parsingreq(raw,r);
         std::cout << r.body << std::endl;
         HTTPresponse resp = handlerequest(r);
         std::string message = toString(resp);

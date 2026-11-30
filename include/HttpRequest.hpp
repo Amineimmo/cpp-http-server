@@ -1,6 +1,8 @@
 #include <string>
 #include <map>
 #include "HttpResponse.hpp"
+#include <cctype>
+#include <algorithm>
 
 struct HTTPrequest {
     std::string method;
@@ -9,6 +11,8 @@ struct HTTPrequest {
     std::map<std::string,std::string> headers;
     std::string body;
 };
+
+const size_t MAX_BODY_SIZE = 1024 * 1024;
 
 HTTPresponse handlerequest(const HTTPrequest& req){
     HTTPresponse res;
@@ -32,55 +36,56 @@ HTTPresponse handlerequest(const HTTPrequest& req){
     return res;
 }
 
-HTTPrequest Parsingreq(std::string s){
-    HTTPrequest req;
-    //getting the request line
-    int i = 0;
-    //method
-    while(s[i] != ' '){ 
-        req.method += s[i];
-        i++;
-    }
-    i++;
-    //path
-    while(s[i] != ' '){ 
-        req.path += s[i];
-        i++;
-    }
-    i++;
-    //version
-    while(s[i] != '\r'){ 
-        req.version += s[i];
-        i++;
-    }
-    i+=2;
+bool Parsingreq(std::string s,HTTPrequest& req){
+    //request line
+   size_t linend = s.find("\r\n");
+   if(linend == std::string::npos) return false;
+
+   size_t sp1 = s.find(' ');
+   if(sp1 == std::string::npos || sp1 > linend) return false;
+   size_t sp2 = s.find(' ',sp1 + 1);
+   if(sp2 == std::string::npos || sp2 > linend) return false;
+   req.method = s.substr(0,sp1);
+   req.path = s.substr(sp1 +1 ,sp2 - sp1 - 1);
+   req.version = s.substr(sp2+1,linend - sp2-1);
+    if (req.method.empty() || req.path.empty()) return false;
+    if (req.version != "HTTP/1.1") return false;
+
     //headers
+    size_t i = linend + 2;
     while(true){
-        std::string type;
-    std::string content;
-    while(s[i] != ':'){ 
-        type += s[i];
-        i++;
+        if (i + 1 < s.size() && s[i] == '\r' && s[i + 1] == '\n') {
+            i += 2;
+            break;
+        }
+        size_t finligne = s.find("\r\n",i);
+        if(finligne == std::string::npos) return false;
+        size_t dbdots = s.find(':',i);
+        if(dbdots == std::string::npos || dbdots > finligne) return false;
+        std::string h = s.substr(i,dbdots-i);
+        size_t xo = dbdots+1;
+        while(s[xo] == ' ' && xo < finligne){
+            xo++;
+        }
+        std::string c = s.substr(xo,finligne - xo);
+        req.headers[h] = c;
+        i = finligne +2;
     }
-    i++;
-    while(s[i] != '\r'){ 
-        content += s[i];
-        i++;
-    }
-    i+=2;
-    req.headers[type] = content;
-    type = "";
-    content = "";
-    if(s[i] == '\r' && s[i+1] =='\n'){
-        break;
-    }
-    }
-    i+=2;
     //body
-    while(s[i] != '\0'){ 
-        req.body += s[i];
-        i++;
+    size_t len = 0;
+    auto it = req.headers.find("Content-Length");
+    if (it != req.headers.end()) {
+        const std::string& v = it->second;
+        if (v.empty() || v.size() > 8 ||
+            !std::all_of(v.begin(), v.end(),
+                        [](unsigned char c) { return std::isdigit(c); })) {
+            return false;
+        }
+        len = std::stoul(v);                   
+        if (len > MAX_BODY_SIZE) return false;
     }
-    return req;
+    if (s.size() - i < len) return false; 
+    req.body = s.substr(i, len);
+    return true;
 }
 
