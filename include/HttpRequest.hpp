@@ -17,13 +17,11 @@ const size_t MAX_BODY_SIZE = 1024 * 1024;
 HTTPresponse handlerequest(const HTTPrequest& req){
     HTTPresponse res;
 
-    if(req.method == "GET" && req.path == "/"){
+    if((req.method == "GET" || req.method == "HEAD") && req.path == "/"){
          res.body = "The ressource you want is unavailable now !";
     } else
     if(req.method == "POST" && req.path == "/"){
         res.body = "Message received, connection khdama";
-    } else if(req.method == "HEAD" && req.path == "/"){
-        res.body = "";
     }
     else{
         res.status_code = 404;
@@ -32,6 +30,7 @@ HTTPresponse handlerequest(const HTTPrequest& req){
     }
     res.headers["Content-Type"] = "text/plain";
     res.headers["Content-Length"] = std::to_string(res.body.size());
+    if (req.method == "HEAD") res.body.clear();
     res.headers["Access-Control-Allow-Origin"] = "*";
     return res;
 }

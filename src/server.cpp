@@ -41,13 +41,18 @@ void Server::handleClient(int s){
         buffer[bytes_read] = '\0';
         raw.append(buffer,bytes_read);
         HTTPrequest r;
+        HTTPresponse res;
         if(!Parsingreq(raw,r)){
-            perror("parsing");
+            res.status_code = 400;
+            res.status_text = "Bad Request";
+            res.body = "Bad Request";
+            res.headers["Content-Type"] = "text/plain";
+            res.headers["Content-Length"] = std::to_string(res.body.size());
             return;
         }
         std::cout << r.body << std::endl;
-        HTTPresponse resp = handlerequest(r);
-        std::string message = toString(resp);
+        res = handlerequest(r);
+        std::string message = toString(res);
         send(s, message.c_str(), message.size(), MSG_NOSIGNAL);
     } else if(bytes_read == 0){
         std::cout << "Peer disconnected \n";
