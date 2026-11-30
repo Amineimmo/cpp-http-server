@@ -7,9 +7,9 @@ Level 1 — Core Requirements: Functional HTTP Server
 
 * [done]	Create TCP sockets using POSIX sockets
 * [done]	Bind to an IP address and port
-* [ ]	Listen for incoming connections
-* [ ]	Accept client connections
-* [ ]	Parse HTTP/1.1 requests
+* [done]	Listen for incoming connections
+* [done]	Accept client connections
+* [done]	Parse HTTP/1.1 requests
 * [ ]	Support GET, POST and HEAD methods
 * [ ]	Generate HTTP responses with correct status codes
 * [ ]	Support HTTP headers and Content-Length
