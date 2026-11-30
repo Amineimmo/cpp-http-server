@@ -30,6 +30,21 @@ void Server::start(){
         return;
     }
 }
+void Server::handleClient(int s){
+    char buffer[4096];
+    ssize_t bytes_read = read(s,buffer,4096);
+    if(bytes_read > 0){
+        buffer[bytes_read] = '\0';
+        std::cout << buffer << std::endl;
+    } else if(bytes_read == 0){
+        std::cout << "Peer disconnected \n";
+        return;
+    } else {
+        perror("read");
+    }
+
+}
+
 void Server::run(){
     while(true){
         std::cout<<"Server ON!"<<std::endl;
@@ -38,7 +53,9 @@ void Server::run(){
             perror("failed to accept");
         }else{
             std::cout << "Client connected ! " << std::endl;
+            handleClient(clientsocket);
         }
         close(clientsocket);
     }
 }
+

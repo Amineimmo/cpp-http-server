@@ -17,4 +17,5 @@ class Server{
     Server(std::string adress,unsigned short port);
     void start();
     void run();
+    void handleClient(int s);
 };
