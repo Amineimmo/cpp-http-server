@@ -24,11 +24,13 @@ std::string getIMGbytes(std::string body){
             return "";
         }else{
              bef_indx = body.find("\xFF\xD8\xFF");
+             if (bef_indx == std::string::npos) return "";
         }
     } else {
         bef_indx = body.find("\x89PNG");
+        if (bef_indx == std::string::npos) return "";
     }
-    size_t last_indx = body.find("------WebKitFormBoundary",bef_indx);
+    size_t last_indx = body.find("\r\n--",bef_indx);
     actual_image = body.substr(bef_indx,last_indx-bef_indx);
     return actual_image;
 }
@@ -150,8 +152,12 @@ void Server::handleClient(int s){
         std::string img_data = getIMGbytes(r.body);
         std::fstream fs;
         fs.open("received.png", std::ios::out | std::ios::binary | std::ios::trunc);
+        if(!fs.is_open()){
+            std::cerr<<"Couldnt open the file\n";
+        }else{
         fs.write(img_data.data(), img_data.size());
         fs.close();
+        }
     }
     HTTPresponse res = handlerequest(r);
     std::string message = toString(res);
