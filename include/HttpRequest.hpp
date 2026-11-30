@@ -15,10 +15,13 @@ HTTPresponse handlerequest(const HTTPrequest& req){
 
     if(req.method == "GET" && req.path == "/"){
          res.body = "The ressource you want is unavailable now !";
-    }
+    } else
     if(req.method == "POST" && req.path == "/"){
         res.body = "Message received, connection khdama";
-    }else{
+    } else if(req.method == "HEAD" && req.path == "/"){
+        res.body = "";
+    }
+    else{
         res.status_code = 404;
         res.status_text = "Not Found";
         res.body = "Not found";

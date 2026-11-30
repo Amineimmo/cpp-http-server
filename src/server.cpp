@@ -10,7 +10,7 @@ Server::Server(std::string adress,unsigned short port){
 }
 bool Server::start(){
       listenSocket_ = ::socket(AF_INET,SOCK_STREAM,0);
-    if(listenSocket_ < -1){
+    if(listenSocket_ < 0){
         perror("socket");
         return false;
     }
