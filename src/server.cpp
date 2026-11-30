@@ -1,35 +1,37 @@
 #include "../include/server.hpp"
 #include <iostream>
 #include <string>
+#include <cstring>
 #include "../include/HttpRequest.hpp"
 
 Server::Server(std::string adress,unsigned short port){
     _adress = adress;
     _port = port;
 }
-void Server::start(){
+bool Server::start(){
       listenSocket_ = ::socket(AF_INET,SOCK_STREAM,0);
     if(listenSocket_ < -1){
         perror("socket");
-        return;
+        return false;
     }
         sockaddr_in service{};
         service.sin_family = AF_INET;
         service.sin_port = htons(_port);
         if (inet_pton(AF_INET, _adress.c_str(), &service.sin_addr) != 1) {
         std::cerr << "Invalid IPv4 address\n";
-        return;
+        return false;
     }
     if (::bind(listenSocket_, reinterpret_cast<sockaddr*>(&service),
                sizeof(service)) < 0) {
         perror("bind");
-        return;
+        return false;
     }
 
     if (::listen(listenSocket_, SOMAXCONN) < 0) {
         perror("listen");
-        return;
+        return false;
     }
+    return true;
 }
 void Server::handleClient(int s){
     char buffer[4096];
@@ -39,7 +41,10 @@ void Server::handleClient(int s){
         buffer[bytes_read] = '\0';
         raw.append(buffer,bytes_read);
         HTTPrequest r = Parsingreq(raw);
-        std::cout<<r.headers["Host"]<<std::endl;
+        std::cout << r.body << std::endl;
+        HTTPresponse resp = handlerequest(r);
+        std::string message = toString(resp);
+        send(s, message.c_str(), message.size(), MSG_NOSIGNAL);
     } else if(bytes_read == 0){
         std::cout << "Peer disconnected \n";
         return;

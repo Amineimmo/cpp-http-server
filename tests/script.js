@@ -13,10 +13,11 @@ btn.addEventListener("click" , async (event) => {
         if(!response.ok){
             throw new Error('Server Error');
         }
-         const data = await response.json();
+         const data = await response.text();
         console.log('Success:', data);
     } catch (error) {
     console.error('Error submitting text:', error);
   }
+console.log(body);
 })
 

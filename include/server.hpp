@@ -15,7 +15,7 @@ class Server{
     int listenSocket_ = -1;
     public:
     Server(std::string adress,unsigned short port);
-    void start();
+    bool start();
     void run();
     void handleClient(int s);
 };

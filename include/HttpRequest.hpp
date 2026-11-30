@@ -1,5 +1,6 @@
 #include <string>
 #include <map>
+#include "HttpResponse.hpp"
 
 struct HTTPrequest {
     std::string method;
@@ -9,15 +10,23 @@ struct HTTPrequest {
     std::string body;
 };
 
-std::string handlerequest(HTTPrequest& req){
+HTTPresponse handlerequest(const HTTPrequest& req){
+    HTTPresponse res;
+
     if(req.method == "GET" && req.path == "/"){
-        return "Heyy";
+         res.body = "The ressource you want is unavailable now !";
     }
     if(req.method == "POST" && req.path == "/"){
-        std::cout << "Client said : " << req.body << "/n";
-        return "Message received";
+        res.body = "Message received, connection khdama";
+    }else{
+        res.status_code = 404;
+        res.status_text = "Not Found";
+        res.body = "Not found";
     }
-    return "Invalid";
+    res.headers["Content-Type"] = "text/plain";
+    res.headers["Content-Length"] = std::to_string(res.body.size());
+    res.headers["Access-Control-Allow-Origin"] = "*";
+    return res;
 }
 
 HTTPrequest Parsingreq(std::string s){
@@ -42,6 +51,7 @@ HTTPrequest Parsingreq(std::string s){
         i++;
     }
     i+=2;
+    //headers
     while(true){
         std::string type;
     std::string content;
@@ -63,9 +73,11 @@ HTTPrequest Parsingreq(std::string s){
     }
     }
     i+=2;
+    //body
     while(s[i] != '\0'){ 
         req.body += s[i];
         i++;
     }
     return req;
 }
+
