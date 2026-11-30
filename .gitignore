@@ -1,2 +1,5 @@
-node_modules/
-ignore\ ts/
+temp.cpp
+src/main.d
+src/main.o
+src/server.d
+src/server.o
