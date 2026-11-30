@@ -4,6 +4,9 @@
 #include <cstring>
 #include "../include/HttpRequest.hpp"
 
+
+const size_t MAX_HEADER_SIZE = 8 * 1024; 
+
 Server::Server(std::string adress,unsigned short port){
     _adress = adress;
     _port = port;
@@ -34,33 +37,87 @@ bool Server::start(){
     return true;
 }
 void Server::handleClient(int s){
+    auto sendError = [&](int code, const std::string& text) {
+        HTTPresponse err;
+        err.status_code = code;
+        err.status_text = text;
+        err.body = text;
+        err.headers["Content-Type"] = "text/plain";
+        err.headers["Content-Length"] = std::to_string(err.body.size());
+        std::string message = toString(err);
+        send(s, message.c_str(), message.size(), MSG_NOSIGNAL);
+    };
+
     char buffer[4096];
     std::string raw;
-    ssize_t bytes_read = read(s,buffer,4096);
-    if(bytes_read > 0){
-        buffer[bytes_read] = '\0';
-        raw.append(buffer,bytes_read);
-        HTTPrequest r;
-        HTTPresponse res;
-        if(!Parsingreq(raw,r)){
-            res.status_code = 400;
-            res.status_text = "Bad Request";
-            res.body = "Bad Request";
-            res.headers["Content-Type"] = "text/plain";
-            res.headers["Content-Length"] = std::to_string(res.body.size());
+
+    while (raw.find("\r\n\r\n") == std::string::npos) {
+        if (raw.size() > MAX_HEADER_SIZE) {
+            sendError(431, "Request Header Fields Too Large");
             return;
         }
-        std::cout << r.body << std::endl;
-        res = handlerequest(r);
-        std::string message = toString(res);
-        send(s, message.c_str(), message.size(), MSG_NOSIGNAL);
-    } else if(bytes_read == 0){
-        std::cout << "Peer disconnected \n";
-        return;
-    } else {
-        perror("read");
+        ssize_t bytes_read = read(s, buffer, sizeof(buffer));
+        if (bytes_read == 0) {
+            std::cout << "Peer disconnected \n";
+            return;
+        }
+        if (bytes_read < 0) {
+            perror("read");
+            return;
+        }
+        raw.append(buffer, bytes_read);
     }
 
+    size_t pos = raw.find("\r\n\r\n");
+    size_t bodyStart = pos + 4;
+    size_t ln = 0;
+    size_t head = raw.find("Content-Length");
+
+    if (head != std::string::npos && head < pos) {
+        size_t colon = raw.find(':', head);
+        size_t eol = raw.find("\r\n", head);
+        if (colon == std::string::npos || colon > eol) {
+            sendError(400, "Bad Request");
+            return;
+        }
+        size_t xo = colon + 1;
+        while (xo < eol && raw[xo] == ' ') xo++;
+        std::string sze = raw.substr(xo, eol - xo);
+        if (sze.empty() || sze.size() > 8 ||
+            !std::all_of(sze.begin(), sze.end(),
+                         [](unsigned char c) { return std::isdigit(c); })) {
+            sendError(400, "Bad Request");
+            return;
+        }
+        ln = std::stoul(sze);
+        if (ln > MAX_BODY_SIZE) {
+            sendError(413, "Payload Too Large");
+            return;
+        }
+    }
+
+    while (raw.size() < bodyStart + ln) {
+        ssize_t n = read(s, buffer, sizeof(buffer));
+        if (n == 0) {
+            std::cout << "Peer disconnected \n";
+            return;
+        }
+        if (n < 0) {
+            perror("read");
+            return;
+        }
+        raw.append(buffer, n);
+    }
+
+    HTTPrequest r;
+    if (!Parsingreq(raw, r)) {
+        sendError(400, "Bad Request");
+        return;
+    }
+    std::cout << r.body << std::endl;
+    HTTPresponse res = handlerequest(r);
+    std::string message = toString(res);
+    send(s, message.c_str(), message.size(), MSG_NOSIGNAL);
 }
 void Server::run(){
     while(true){
