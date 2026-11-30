@@ -1,6 +1,7 @@
 #include "../include/server.hpp"
 #include <iostream>
 #include <string>
+#include "../include/HttpRequest.hpp"
 
 Server::Server(std::string adress,unsigned short port){
     _adress = adress;
@@ -32,10 +33,13 @@ void Server::start(){
 }
 void Server::handleClient(int s){
     char buffer[4096];
+    std::string raw;
     ssize_t bytes_read = read(s,buffer,4096);
     if(bytes_read > 0){
         buffer[bytes_read] = '\0';
-        std::cout << buffer << std::endl;
+        raw.append(buffer,bytes_read);
+        HTTPrequest r = Parsingreq(raw);
+        std::cout<<r.headers["Host"]<<std::endl;
     } else if(bytes_read == 0){
         std::cout << "Peer disconnected \n";
         return;
@@ -44,7 +48,6 @@ void Server::handleClient(int s){
     }
 
 }
-
 void Server::run(){
     while(true){
         std::cout<<"Server ON!"<<std::endl;

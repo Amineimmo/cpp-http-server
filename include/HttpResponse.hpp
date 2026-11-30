@@ -1,10 +1,11 @@
+#include <string>
+#include <map>
 
-
-struct HTTPresponse{
-    char* content_type;
-    char* content_length;
-    char* cache_control;
-    char* set_cookie;
-    char* location;
-    char* etag;
-}
+struct HTTPresponse {
+    
+    std::string version = "HTTP/1.1";
+    int status_code = 200;
+    std::string status_text = "OK";
+    std::map<std::string, std::string> headers;
+    std::string body;
+};
