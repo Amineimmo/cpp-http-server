@@ -23,7 +23,7 @@ std::string uuid() {
     return out;
 }
 
-const size_t MAX_HEADER_SIZE = 8 * 1024; 
+const size_t MAX_HEADER_SIZE = 8 * 4096; 
 
 
 std::string getIMGbytes(std::string body){
@@ -36,11 +36,14 @@ std::string getIMGbytes(std::string body){
     [](unsigned char c){ return std::tolower(c); });
     size_t bef_indx;
     size_t type = type_image.find("png");
-    if(type == std::string::npos){
-        type = type_image.find("jpeg");
-        if(type == std::string::npos){
-            return "";
-        }else{
+    
+    if (type == std::string::npos) {
+        size_t type_jpeg = type_image.find("jpeg");
+        size_t type_jpg  = type_image.find("jpg");
+        
+        if (type_jpeg == std::string::npos && type_jpg == std::string::npos) {
+            return ""; 
+        } else {
              bef_indx = body.find("\xFF\xD8\xFF");
              if (bef_indx == std::string::npos) return "";
         }
@@ -113,7 +116,7 @@ void Server::handleClient(int s){
             return;
         }
         raw.append(buffer, bytes_read);
-    }
+    } 
 
     size_t pos = raw.find("\r\n\r\n");
     size_t bodyStart = pos + 4;
@@ -169,13 +172,13 @@ void Server::handleClient(int s){
     if(r.method == "POST" && r.path == "/hakimage"){
         std::string img_data = getIMGbytes(r.body);
         std::fstream fs;
-        fs.open("tests/receivedImages/received"+uuid()+".png", std::ios::out | std::ios::binary | std::ios::trunc);
+        fs.open("tests/receivedImages/received"+uuid()+".jpeg", std::ios::out | std::ios::binary | std::ios::trunc);
         if(!fs.is_open()){
             std::cerr<<"Couldnt open the file\n";
         }else{
         fs.write(img_data.data(), img_data.size());
         fs.close();
-        }
+        } 
     }
     HTTPresponse res = handlerequest(r);
     std::string message = toString(res);

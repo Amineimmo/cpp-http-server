@@ -5,7 +5,7 @@
 
 
 int main(){
-    Server s("127.0.0.1",43432);
+    Server s("0.0.0.0",43432);
     if(s.start()){
         s.run();
     }

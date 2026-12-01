@@ -3,6 +3,8 @@
 #include "HttpResponse.hpp"
 #include <cctype>
 #include <algorithm>
+#include <fstream>
+#include <sstream>
 
 struct HTTPrequest {
     std::string method;
@@ -14,12 +16,28 @@ struct HTTPrequest {
 
 const size_t MAX_BODY_SIZE = 1024 * 1024;
 
+std::string readfiletostring(const std::string& filepath){
+    std::ifstream file(filepath, std::ios::in);
+     if (!file.is_open()) {
+        std::cerr << "Failed to open " << filepath << std::endl;
+        return "";
+    }
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    return buffer.str();
+}
 HTTPresponse handlerequest(const HTTPrequest& req){
     HTTPresponse res;
-
-    if((req.method == "GET" || req.method == "HEAD") && req.path == "/"){
-         res.body = "The ressource you want is unavailable now !";
-    } else if(req.method == "POST" && req.path == "/hakimage"){
+    if((req.method == "GET" || req.method == "HEAD") && req.path == "/script.js"){
+         res.body = readfiletostring("tests/script.js");
+    }
+    else if((req.method == "GET" || req.method == "HEAD") && req.path == "/style.css"){
+         res.body = readfiletostring("tests/style.css");
+    }
+    else if((req.method == "GET" || req.method == "HEAD") && req.path == "/index.html"){
+         res.body = readfiletostring("tests/index.html");
+    }
+     else if(req.method == "POST" && req.path == "/hakimage"){
         res.body = "Image received";
     }
     else if(req.method == "POST" && req.path == "/"){
@@ -31,6 +49,9 @@ HTTPresponse handlerequest(const HTTPrequest& req){
         res.body = "Not found";
     }
     res.headers["Content-Type"] = "text/plain";
+    if (req.path == "/script.js") res.headers["Content-Type"] = "application/javascript";
+    if (req.path == "/index.html") res.headers["Content-Type"] = "text/html";
+    if (req.path == "/style.css") res.headers["Content-Type"] = "text/css";
     res.headers["Content-Length"] = std::to_string(res.body.size());
     if (req.method == "HEAD") res.body.clear();
     res.headers["Access-Control-Allow-Origin"] = "*";

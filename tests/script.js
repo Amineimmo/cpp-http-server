@@ -7,7 +7,7 @@ btn.addEventListener("click" , async (event) => {
 
     const txt = msg_area.value;
     try{
-        const response = await fetch('http://127.0.0.1:43432',{
+        const response = await fetch('http://0.0.0.0:43432',{
             method: 'POST',
             body: txt
         })
@@ -31,9 +31,8 @@ form.addEventListener("submit" , async (event) => {
     const fd = new FormData();
     fd.append('file', file);
     try{
-        const response = await fetch('http://127.0.0.1:43432/hakimage',{
+        const response = await fetch('/hakimage',{
             method: 'POST',
-            
             body: fd
         })
         if(!response.ok){
@@ -44,5 +43,4 @@ form.addEventListener("submit" , async (event) => {
     } catch (error) {
     console.error('Error submitting text:', error);
   }
-console.log(body);
 })
